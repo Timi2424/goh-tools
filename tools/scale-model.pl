@@ -32,19 +32,20 @@ use lib "$FindBin::RealBin/../lib";
 use GOH::Pak;    # reads the pak in Perl (no unzip process per file)
 
 my $USAGE = <<'U';
-usage: perl tools/scale-model.pl <pak> <.mdl in the pak> <scale|sx,sy,sz> <output folder> <prefix>
+usage: perl tools/scale-model.pl [--tag NAME] <pak> <.mdl in the pak> <scale|sx,sy,sz> <output folder> <prefix>
 
 Writes <prefix>.mdl and <prefix>_<mesh>.ply (and _<volume>.vol in per-axis mode)
 into the output folder. Put the output next to the original model's folder so
-textures resolve.
+textures resolve. The .mdl starts with a comment "; NAME: <source> x<scale>";
+NAME defaults to the script name (--tag keeps files made by an older name
+byte-identical).
 U
 if (@ARGV && $ARGV[0] =~ /^(-h|--help)$/) { print $USAGE; exit 0 }
+# The header comment written into the .mdl names the script that made it.
+my $ME = basename($0);
+if (@ARGV >= 2 && $ARGV[0] eq '--tag') { (undef, $ME) = splice @ARGV, 0, 2 }
 my ($PAK, $MDL, $S, $OUT, $PREFIX) = @ARGV;
 unless ($PREFIX) { print STDERR $USAGE; exit 2 }
-# The header comment written into the .mdl names the script that made it; called
-# through the old narzedzia/skaluj-model.pl path it keeps the old name, so
-# rebuilt files stay byte-identical.
-my $ME = basename($0);
 
 if ($S =~ /,/) {    # separate scale per axis - the model-tree mode (below, after the functions)
     my @s = split /,/, $S;
