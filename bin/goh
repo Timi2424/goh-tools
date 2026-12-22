@@ -1,0 +1,90 @@
+#!/usr/bin/perl
+# goh - one entry point for goh-tools.
+#
+#   perl bin/goh <command> [args...]
+#   perl bin/goh help
+#   perl bin/goh <command> --help
+#
+# Every command is a plain script under tools/ or pe/; this only finds it, fills in
+# the game binary for the pe commands, and runs it with the same perl.
+
+use strict;
+use warnings;
+BEGIN { $0 =~ tr{\\}{/} if $^O eq 'cygwin' || $^O eq 'msys' }   # Git's perl + "bin\goh"
+use FindBin;
+use lib "$FindBin::RealBin/../lib";
+use GOH::Config;
+
+my $ROOT = GOH::Config::root();
+
+# name => [script, one-line description]
+my @CMDS = (
+    [ 'config'           => undef,                      'show the detected game, Workshop and profile folders and the config file' ],
+    [ 'preflight'        => 'tools/preflight.pl',       'check a mod before launching the game' ],
+    [ 'check-file'       => 'tools/check-file.pl',      'braces, glued }{"name" lines, non-ASCII in GEM2 files' ],
+    [ 'check-keys'       => 'tools/check-keys.pl',      '.ext/.def keys against the game corpus' ],
+    [ 'context'          => 'tools/context.pl',         'where may a name be used (dictionary + corpus); --refresh rebuilds the corpus' ],
+    [ 'check-dictionary' => 'tools/check-dictionary.pl','names used in files but missing from the dictionary' ],
+    [ 'lab'              => 'tools/lab.pl',             'mission-editor lab loop: start, reload, result, status, stop' ],
+    [ 'report'           => 'tools/report.pl',          'one report file: versions, preflight, delta, game.log, crash, probes' ],
+    [ 'snapshot-upstream'=> 'tools/snapshot-upstream.pl','copy the original versions of your patched files out of the paks' ],
+    [ 'mkpak'            => 'tools/mkpak.pl',           'pack a folder into a .pak' ],
+    [ 'dds'              => 'tools/dds.pl',             'DDS <-> PNG/TGA, info, compare' ],
+    [ 'preview'          => 'tools/preview.pl',         'render a model or an assembly to PNG' ],
+    [ 'scale-model'      => 'tools/scale-model.pl',     'scaled copy of a model (.mdl + .ply), uniform or per axis' ],
+    [ 'dictionary'       => 'pe/dictionary.pl',         'extract the script syntax dictionary from the game binary' ],
+    [ 'pe'               => 'pe/harness.pl',            'poke around the game binary: info, str, xref, fn, near, dis, ...' ],
+    [ 'test'             => undef,                      'run the test suite (t/*.t)' ],
+);
+my %CMD = map { $_->[0] => $_ } @CMDS;
+
+sub help {
+    print "goh-tools $GOH::Config::VERSION - modding tools for Call to Arms - Gates of Hell (GEM2)\n\n";
+    print "usage: perl bin/goh <command> [args...]    (perl bin/goh <command> --help)\n\n";
+    printf "  %-18s %s\n", $_->[0], $_->[2] for @CMDS;
+    print "\nSettings: goh-tools.conf (see goh-tools.conf.example) or GOH_* environment variables.\n";
+}
+
+my $cmd = shift @ARGV // 'help';
+if ($cmd =~ /^(-h|--help|help)$/) { help(); exit 0 }
+if ($cmd =~ /^(-V|--version|version)$/) { print "goh-tools $GOH::Config::VERSION\n"; exit 0 }
+my $c = $CMD{$cmd} or do { print STDERR "unknown command '$cmd'\n\n"; help(); exit 2 };
+
+if ($cmd eq 'config') {
+    print "$_\n" for GOH::Config::describe();
+    exit 0;
+}
+
+if ($cmd eq 'test') {
+    my @t = @ARGV ? @ARGV : sort glob "'$ROOT/t/*.t'";
+    my ($files, $failed) = (0, 0);
+    for my $t (@t) {
+        $files++;
+        my $out = `"$^X" "$t" 2>&1`;
+        my $rc = $? >> 8;
+        my @not = $out =~ /^(not ok .*)$/mg;
+        my ($plan) = $out =~ /^1\.\.(\d+)/m;
+        my $ok = () = $out =~ /^ok /mg;
+        my $pass = !$rc && !@not && defined $plan && $ok == $plan;
+        (my $n = $t) =~ s{.*[/\\]}{};
+        printf "%-24s %s\n", $n, $pass ? "ok ($ok tests)" : 'FAILED';
+        unless ($pass) { $failed++; print map { "    $_\n" } (@not ? @not : split /\n/, $out) }
+    }
+    print $failed ? "\n$failed of $files test files FAILED\n" : "\nall $files test files passed\n";
+    exit($failed ? 1 : 0);
+}
+
+my $script = "$ROOT/$c->[1]";
+
+# pe commands: the first argument is the exe; default to the game's binary.
+if ($cmd eq 'pe' || $cmd eq 'dictionary') {
+    unless (@ARGV && ($ARGV[0] =~ /\.exe$/i || -f $ARGV[0] || $ARGV[0] =~ /^(-h|--help)$/)) {
+        my $game = GOH::Config::require_game_dir();
+        unshift @ARGV, "$game/binaries/x64/call_to_arms.exe";
+    }
+    # `goh dictionary` alone = regenerate the dictionary the other tools read
+    push @ARGV, 'gen', "$ROOT/data/dictionary" if $cmd eq 'dictionary' && @ARGV == 1 && $ARGV[0] !~ /^-/;
+}
+
+my $rc = system($^X, $script, @ARGV);
+exit($rc == -1 ? 127 : $rc >> 8);

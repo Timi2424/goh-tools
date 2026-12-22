@@ -1,0 +1,23 @@
+# Assembly example: a square position made of 7 trench_modular pieces + a camouflage net.
+# Run: perl tools/preview.pl --assembly examples/assemblies/plot-square.txt -o plot.png
+#
+# trench_modular: the plank wall is obstacle "body", centre (5.6, 5.3), length 58.7 u.;
+# planks on the entity's +y side, earth bank on -y. anchor=body -> x,y is the centre of the wall.
+# Side of the square = 2 walls = 117.4 u. (half 58.7). Planks inside, earth bank outside.
+title plot: square of 7x trench_modular + netting_square 1.6 (example)
+grid 20
+
+# north (top of the view, -y): the entity's +y must face the centre -> rot 0
+trench_modular  x=-29.35 y=-58.7  rot=0    anchor=body
+trench_modular  x=29.35  y=-58.7  rot=0    anchor=body
+# east (+x): the entity's +y towards -x -> rot 90
+trench_modular  x=58.7   y=-29.35 rot=90   anchor=body
+trench_modular  x=58.7   y=29.35  rot=90   anchor=body
+# west (-x): rot -90
+trench_modular  x=-58.7  y=-29.35 rot=-90  anchor=body
+trench_modular  x=-58.7  y=29.35  rot=-90  anchor=body
+# south (+y): one wall, the other half of the side is the entrance
+trench_modular  x=-29.35 y=58.7   rot=180  anchor=body
+
+# the net in the middle, 6 u. below z=0
+netting_square  x=0 y=0 z=-6 scale=1.6 name=net

@@ -1,0 +1,38 @@
+name: Engine finding
+description: Syntax or behaviour of the GEM2 engine you confirmed (or disproved).
+labels: [finding]
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: The finding
+      description: One or two sentences - what works, what does not, in which file type.
+      placeholder: "{player \"N\"} in a selector filters by owner; {player \"255\"} is rejected."
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence-kind
+    attributes:
+      label: Evidence
+      description: A name present in the binary is not evidence that it is allowed.
+      multiple: true
+      options:
+        - An occurrence in a real game file of the same type (goh context)
+        - A lab run (mission fragment + goh lab result)
+        - A log line or crash log excerpt
+        - The official editor manual (semantics only)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Details
+      description: The file path inside the pak, the mission fragment, the log lines. Short quotes only - no whole game files.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Game build
+      description: From game.log ("Build: ...") if you have it.

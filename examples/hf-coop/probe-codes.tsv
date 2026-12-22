@@ -1,0 +1,27 @@
+# probe-codes.tsv - waypoint read-out codes used by the hf_lab missions of the
+# Horten's Frontline co-op patch. tools/lab.pl result turns "Waypoint PPNNNN not found"
+# into "<description> NNNN". Columns (TAB-separated): prefix, description,
+# optional text for NNNN = 9999. Point probe_codes in goh-tools.conf at your own table.
+#
+# lab missions (hf_lab.mi, hf_lab_zrzut.mi)
+90	owner: player	NONE - the {player "N"} selector caught nobody
+91	plane A, 60 s, with a parachute (eject_null):
+92	plane B, 60 s, with a parachute (eject_null):
+93	plane A, 60 s, everyone with the tag:
+94	plane B, 60 s, everyone with the tag:
+95	plane A, 25 s, everyone with the tag (in the air):
+96	plane B, 25 s, everyone with the tag (in the air):
+# Conquest (goh-hf-patch/eksperymenty/generuj-wlasciciel.pl)
+81	the drop marker belongs to player
+82	id_1st_player$ =	out of range 0..16
+83	paratroopers BEFORE the owner change: player
+84	paratroopers AFTER set+autoassign: player
+# drop planes 3 s after the start (order reserve only), and over the target
+71	start: drop planes, all
+72	start: of them hidden
+73	start: of them inactive
+74	start: of them moveable
+75	over the target: drop planes, all
+76	over the target: of them hidden
+77	over the target: of them inactive
+78	over the target: of them moveable

@@ -1,0 +1,27 @@
+# Game files and anything derived from them never go into the repository.
+*.exe
+*.pak
+*.dds
+*.log
+*.bak
+nul
+
+# local settings
+goh-tools.conf
+
+# generated, machine-local data (see data/README.md)
+data/*
+!data/README.md
+!data/dictionary/
+data/dictionary/*
+!data/dictionary/.gitkeep
+
+# pre-0.1.0 local folders
+upstream-stary/
+docs/zrodla/
+docs/sources/
+tools/perf/results/
+narzedzia/perf/wyniki/
+
+# renders and scratch output
+preview-*.png

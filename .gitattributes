@@ -1,0 +1,3 @@
+# Game files must keep their exact line endings - the engine needs the CRLF of the
+# originals. No normalization, no autocrlf, for anything in this repository.
+*               -text

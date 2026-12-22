@@ -1,0 +1,49 @@
+# goh-tools.conf - local settings. Copy this file to goh-tools.conf (git ignores it)
+# or to ~/.config/goh-tools/goh-tools.conf, or point GOH_TOOLS_CONFIG at your own file.
+#
+# Every key can also come from the environment as GOH_<KEY> (GOH_GAME_DIR,
+# GOH_MOD, ...), which wins over this file. Run `perl bin/goh config` to see
+# what is resolved and from where. Lines are "key: value"; '#' starts a comment.
+
+# --- where things are (all auto-detected from Steam when left out) ----------
+# game_dir:     C:/Program Files (x86)/Steam/steamapps/common/Call to Arms - Gates of Hell
+# workshop_dir: C:/Program Files (x86)/Steam/steamapps/workshop/content/400750
+# user_dir:     C:/Users/<you>/Documents/My Games/gates of hell
+# steam_dir:    D:/Steam                    (only if Steam is somewhere unusual)
+
+# --- the mod you work on ----------------------------------------------------
+# Workshop id, a folder name in <game>/mods, or a full path. Used by preflight,
+# report, preview (extra sources) and the corpus (extra evidence).
+# mod: 1234567890
+
+# Your release package (same layout as the mod's resource/), compared by preflight.
+# package_dir: C:/path/to/my-release/resource
+
+# Regexes (comma list) of loose mod files that are NOT yours, so preflight skips
+# them, e.g. files the mod author ships loose.
+# preflight_ignore: interface/splash, map/testing_ground, message\.txt
+
+# Prefix of your own paks inside the mod's resource/map (checked by preflight).
+# own_pak_prefix: zz_
+
+# --- corpus (tools/context.pl, check-keys.pl, preflight) --------------------
+# corpus_dir:   data/corpus
+# corpus_mods:  1234567890                  (default: the mod above)
+# corpus_loose: map/testing_ground*         (loose mod folders that count as evidence)
+
+# --- lab loop (tools/lab.pl) ------------------------------------------------
+# lab_dir:      C:/path/to/my-project/lab   (your lab missions)
+# lab_install:  bash "C:/path/to/my-project/lab/install.sh"
+# lab_prefix:   my_lab                      (file prefix of lab missions)
+# lab_map:      testing_ground_800x800      (only shown in the instructions)
+# lab_mission:  my_lab
+# probe_codes:  examples/hf-coop/probe-codes.tsv
+
+# --- report (tools/report.pl) and upstream snapshots ------------------------
+# patch_dir:    C:/path/to/my-project       (holds resource/ and upstream/)
+# patch_resource: C:/path/to/my-project/mod/resource   (when your files live elsewhere)
+# patch_upstream: C:/path/to/my-project/upstream
+
+# --- preview (tools/preview.pl) ---------------------------------------------
+# preview_mods: 1234567890                  (default: the mod above)
+# font:         C:/Windows/Fonts/consola.ttf
